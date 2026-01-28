@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gym Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+    
+    <style>
+        /* Hides the up/down arrows in height and weight inputs */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        poppins: ["Poppins", "sans-serif"],
+                    },
+                },
+            },
+        };
+    </script>
+    <script>
+        // Fetch all members on load
+        document.addEventListener("DOMContentLoaded", fetchMembers);
+
+        function getSearch() {
+            const searchTerm = document.querySelector("#search").value.toLowerCase();
+            
+            if (searchTerm.length > 2) {
+                fetch("/api/members/search", {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: searchTerm }),
+                })
+                .then((res) => res.json())
+                .then((members) => updateTable(members));
+            } else if (searchTerm.length === 0) {
+                fetchMembers();
+            }
+        }
+
+        function fetchMembers() {
+            fetch("/api/members")
+                .then((res) => res.json())
+                .then((data) => updateTable(data));
+        }
+
+        function updateTable(members) {
+            let html = ``;
+            members.forEach((member) => {
+                html += `
+                <tr class="bg-white border-b border-blue-50 last:border-0">
+                    <td class="px-3 py-4 text-center">
+                        <a class="font-semibold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer" onclick="handleClick(${member.member_id})">
+                            ${member.name}
+                        </a>
+                    </td>
+                    <td class="px-3 py-4 text-center text-slate-600">${member.height_cm} cm</td>
+                    <td class="px-3 py-4 text-center text-slate-600">${member.weight_kg} kg</td>
+                </tr>`;
+            });
+            document.querySelector("#members-list").innerHTML = html;
+        }
+
+        // Logic to populate the Edit Form
+        function handleClick(memberId) {
+            fetch(`/api/members/${memberId}`)
+                .then((res) => res.json())
+                .then((data) => {
+                    const editSection = document.querySelector("#edit");
+                    editSection.style.display = "block";
+                    
+                    let html = `
+                    <tr class="bg-blue-50/50">
+                        <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-blue-400">ID</th>
+                        <td class="px-4 py-3 text-right">
+                            <span class="font-mono text-blue-900">#${data.member_id}</span>
+                            <input type="hidden" id="member_id" value="${data.member_id}"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="px-4 py-3 text-left font-semibold text-blue-800">Full Name</th>
+                        <td class="px-4 py-3">
+                            <input class="w-full rounded-lg border border-blue-200 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none" type="text" id="name" value="${data.name}"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="px-4 py-3 text-left font-semibold text-blue-800">Height (cm)</th>
+                        <td class="px-4 py-3">
+                            <input class="w-full rounded-lg border border-blue-200 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none" type="number" id="height_cm" value="${data.height_cm}"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="px-4 py-3 text-left font-semibold text-blue-800">Weight (kg)</th>
+                        <td class="px-4 py-3">
+                            <input class="w-full rounded-lg border border-blue-200 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none" type="number" id="weight_kg" value="${data.weight_kg}"/>
+                        </td>
+                    </tr>                     
+                    <tr>
+                        <td colspan="2" class="px-4 py-6 text-center space-x-3">
+                            <button class="bg-slate-200 text-slate-700 px-5 py-2 rounded-full text-sm font-semibold hover:bg-slate-300 transition" onclick="closeEdit()">Cancel</button>
+                            <button class="bg-blue-600 text-white px-8 py-2 rounded-full text-sm font-semibold hover:bg-blue-700 shadow-md transition" onclick="handleSave()">Save Changes</button>
+                        </td>
+                    </tr>`;
+                    document.querySelector("#edit-form-body").innerHTML = html;
+                    editSection.scrollIntoView({ behavior: 'smooth' });
+                });
+        }
+
+        function closeEdit() {
+            document.querySelector("#edit").style.display = "none";
+        }
+
+        function handleSave() {
+            const updated_member = {
+                member_id: document.querySelector("#member_id").value,
+                name: document.querySelector("#name").value,
+                height_cm: Number(document.querySelector("#height_cm").value),
+                weight_kg: Number(document.querySelector("#weight_kg").value),
+            };
+
+            fetch('/api/members/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(updated_member),
+            })
+            .then((res) => res.json())
+            .then(() => {
+                closeEdit();
+                fetchMembers();
+            })
+            .catch((err) => console.error('Save Error:', err));
+        }
+    </script>
+</head>
+
+<body class="bg-gradient-to-br from-blue-50 via-white to-blue-100 text-blue-900 font-poppins min-h-screen">
+    <div class="container mx-auto px-4 py-12">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-extrabold text-blue-900 tracking-tight">Gym Management</h1>
+            <p class="text-blue-500 mt-2 text-lg">Member Database & Records</p>
+        </header>
+
+        <div class="max-w-6xl mx-auto space-y-8">
+            <div class="flex justify-center">
+                <input type="text" id="search" placeholder="Search by name..." oninput="getSearch()"
+                    class="w-full max-w-2xl px-6 py-4 rounded-2xl border border-blue-100 bg-white shadow-xl shadow-blue-500/5 focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder:text-blue-200 transition-all" />
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <div class="lg:col-span-7 bg-white rounded-3xl shadow-xl border border-blue-50 overflow-hidden">
+                    <div class="p-6 border-b border-blue-50">
+                        <h2 class="text-xl font-bold text-blue-800">Active Members</h2>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead class="bg-blue-50/50">
+                                <tr>
+                                    <th class="px-6 py-4 text-center text-sm font-bold text-blue-700 uppercase tracking-wider">Name</th>
+                                    <th class="px-6 py-4 text-center text-sm font-bold text-blue-700 uppercase tracking-wider">Height</th>
+                                    <th class="px-6 py-4 text-center text-sm font-bold text-blue-700 uppercase tracking-wider">Weight</th>
+                                </tr>
+                            </thead>
+                            <tbody id="members-list">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="edit" style="display: none;" class="lg:col-span-5 bg-white rounded-3xl shadow-2xl border-2 border-blue-100 overflow-hidden sticky top-8">
+                    <div class="p-6 bg-blue-600">
+                        <h2 class="text-xl font-bold text-white text-center">Edit Member Profile</h2>
+                    </div>
+                    <div class="p-4">
+                        <table class="w-full">
+                            <tbody id="edit-form-body">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

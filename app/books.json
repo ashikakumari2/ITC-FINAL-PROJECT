@@ -1,0 +1,68 @@
+[
+  {
+    "memberid": 1,
+    "name": "Ava Patel",
+    "height": 165,
+    "weight": 58
+  },
+  {
+    "memberid": 2,
+    "name": "Liam Johnson",
+    "height": 178,
+    "weight": 82
+  },
+  {
+    "memberid": 3,
+    "name": "Noah Smith",
+    "height": 172,
+    "weight": 76
+  },
+  {
+    "memberid": 4,
+    "name": "Emma Garcia",
+    "height": 160,
+    "weight": 54
+  },
+  {
+    "memberid": 5,
+    "name": "Olivia Brown",
+    "height": 168,
+    "weight": 62
+  },
+  {
+    "memberid": 6,
+    "name": "Elijah Davis",
+    "height": 183,
+    "weight": 90
+  },
+  {
+    "memberid": 7,
+    "name": "Sophia Martinez",
+    "height": 158,
+    "weight": 52
+  },
+  {
+    "memberid": 8,
+    "name": "Isabella Wilson",
+    "height": 170,
+    "weight": 64
+  },
+  {
+    "memberid": 9,
+    "name": "Mia Anderson",
+    "height": 162,
+    "weight": 57
+  },
+  {
+    "memberid": 10,
+    "name": "Lucas Thomas",
+    "height": 176,
+    "weight": 79
+  },
+  {
+    "memberid": 11,
+    "name": "Amelia Taylor",
+    "height": 166,
+    "weight": 60
+  }
+]
